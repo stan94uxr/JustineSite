@@ -1,7 +1,6 @@
 (() => {
   'use strict';
 
-  // Scroll-triggered reveal animations
   const revealObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
@@ -11,24 +10,22 @@
         }
       });
     },
-    { threshold: 0.15, rootMargin: '0px 0px -40px 0px' }
+    { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
   );
 
   document.querySelectorAll('.reveal').forEach((el) => {
     revealObserver.observe(el);
   });
 
-  // Stagger siblings that share a parent
-  const staggerGroups = ['.work__grid', '.process__steps', '.about__stats'];
+  const staggerGroups = ['.products', '.savoir-faire__steps', '.atelier__stats'];
   staggerGroups.forEach((selector) => {
     const container = document.querySelector(selector);
     if (!container) return;
     Array.from(container.children).forEach((child, i) => {
-      child.style.transitionDelay = `${i * 0.1}s`;
+      child.style.transitionDelay = `${i * 0.12}s`;
     });
   });
 
-  // Mobile menu toggle
   const menuToggle = document.getElementById('menuToggle');
   const mobileMenu = document.getElementById('mobileMenu');
 
@@ -48,7 +45,6 @@
     });
   }
 
-  // Counter animation for stats
   const counterObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
@@ -61,13 +57,18 @@
         if (isNaN(target)) return;
 
         let current = 0;
-        const duration = 1200;
-        const stepTime = Math.max(Math.floor(duration / target), 30);
+        const duration = 1600;
+        const steps = Math.min(target, 60);
+        const stepTime = Math.max(Math.floor(duration / steps), 25);
+        const increment = Math.max(Math.floor(target / steps), 1);
 
         const timer = setInterval(() => {
-          current++;
-          el.textContent = current;
-          if (current >= target) clearInterval(timer);
+          current += increment;
+          if (current >= target) {
+            current = target;
+            clearInterval(timer);
+          }
+          el.textContent = current.toLocaleString();
         }, stepTime);
       });
     },
@@ -78,49 +79,48 @@
     counterObserver.observe(el);
   });
 
-  // Smooth parallax on hero
   let ticking = false;
-  const hero = document.querySelector('.hero__content');
+  const heroContent = document.querySelector('.hero__content');
 
   window.addEventListener('scroll', () => {
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(() => {
       const scrollY = window.scrollY;
-      if (hero && scrollY < window.innerHeight) {
-        hero.style.transform = `translateY(${scrollY * 0.15}px)`;
-        hero.style.opacity = 1 - scrollY / (window.innerHeight * 0.8);
+      if (heroContent && scrollY < window.innerHeight) {
+        heroContent.style.transform = `translateY(${scrollY * 0.1}px)`;
+        heroContent.style.opacity = 1 - scrollY / (window.innerHeight * 0.7);
       }
       ticking = false;
     });
   });
 
-  // Cursor follower on work items (desktop only)
   if (window.matchMedia('(pointer: fine)').matches) {
     const cursor = document.createElement('div');
     Object.assign(cursor.style, {
       position: 'fixed',
-      width: '80px',
-      height: '80px',
+      width: '72px',
+      height: '72px',
       borderRadius: '50%',
-      border: '1px solid rgba(196, 62, 42, 0.6)',
+      border: '1px solid rgba(184, 149, 106, 0.5)',
       pointerEvents: 'none',
       zIndex: '1000',
-      transition: 'transform 0.15s ease, opacity 0.3s ease',
+      transition: 'transform 0.2s ease, opacity 0.3s ease',
       opacity: '0',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
       fontSize: '0.6rem',
       textTransform: 'uppercase',
-      letterSpacing: '0.1em',
-      color: 'rgba(26, 26, 26, 0.8)',
-      mixBlendMode: 'normal',
+      letterSpacing: '0.14em',
+      color: 'rgba(44, 40, 36, 0.7)',
+      fontFamily: "'Cormorant Garamond', Georgia, serif",
+      fontWeight: '600',
     });
-    cursor.textContent = 'View';
+    cursor.textContent = 'Discover';
     document.body.appendChild(cursor);
 
-    document.querySelectorAll('.work__item').forEach((item) => {
+    document.querySelectorAll('.product').forEach((item) => {
       item.addEventListener('mouseenter', () => {
         cursor.style.opacity = '1';
         cursor.style.transform = 'scale(1)';
@@ -130,8 +130,8 @@
         cursor.style.transform = 'scale(0.5)';
       });
       item.addEventListener('mousemove', (e) => {
-        cursor.style.left = e.clientX - 40 + 'px';
-        cursor.style.top = e.clientY - 40 + 'px';
+        cursor.style.left = e.clientX - 36 + 'px';
+        cursor.style.top = e.clientY - 36 + 'px';
       });
     });
   }
